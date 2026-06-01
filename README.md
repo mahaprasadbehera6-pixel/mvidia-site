@@ -1,2 +1,0 @@
-# MVIDIA
-MVIDIA website container
