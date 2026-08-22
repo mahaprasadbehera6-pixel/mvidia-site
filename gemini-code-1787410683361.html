@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MVIDIA – Level Up Your Game</title>
+  
+  <meta name="description" content="Elite curated game bundles for PSN and Steam. Stack skills, master genres, and save up to 90% on top titles.">
+  <meta name="keywords" content="gaming, game bundles, PSN keys, Steam deals, RPG, Souls-like">
+  <meta property="og:title" content="MVIDIA – Level Up Your Game">
+  <meta property="og:description" content="Curated game bundles designed for growth, performance, and mastery.">
+  <meta property="og:type" content="website">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --neon: #39ff14;
+      --neon-dim: #1a7a09;
+      --neon-glow: rgba(57,255,20,0.18);
+      --bg: #040a04;
+      --bg2: #0a110a;
+      --bg3: #0f1a0f;
+      --card: #0d1a0d;
+      --border: rgba(57,255,20,0.22);
+      --border-hot: rgba(57,255,20,0.6);
+      --text: #e6ffe6;
+      --muted: #6a8a6a;
+      --white: #f0fff0;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.07) 2px, rgba(0,0,0,0.07) 4px);
+      pointer-events: none;
+      z-index: 9999;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(57,255,20,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57,255,20,0.035) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* CART DRAWER */
+    .cart-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 2000;
+    }
+    .cart-overlay.open { display: block; }
+    .cart-drawer {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: 380px;
+      max-width: 95vw;
+      background: #07120a;
+      border-left: 1px solid var(--border-hot);
+      z-index: 2001;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(.4,0,.2,1);
+    }
+    .cart-drawer.open { transform: translateX(0); }
+    .cart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--neon);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    .cart-close {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px; height: 32px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+      clip-path: polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%);
+    }
+    .cart-close:hover { border-color: var(--neon); color: var(--neon); }
+    .cart-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 1.5rem;
+    }
+    .cart-empty {
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+    .cart-empty-icon { font-size: 2.5rem; display: block; margin-bottom: 1rem; opacity: 0.3; }
+    .cart-empty p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+    }
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-name {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 1px;
+      margin-bottom: 0.2rem;
+    }
+    .cart-item-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+    .cart-item-price {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--neon);
+      min-width: 60px;
+      text-align: right;
+    }
+    .cart-item-remove {
+      background: none;
+      border: none;
+      color: #3a5a3a;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0 4px;
+      transition: color 0.2s;
+    }
+    .cart-item-remove:hover { color: #ff4444; }
+    .cart-foot {
+      border-top: 1px solid var(--border-hot);
+      padding: 1.25rem 1.5rem;
+    }
+    .cart-subtotal {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+    }
+    .cart-subtotal-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .cart-subtotal-val {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--neon);
+      text-shadow: 0 0 10px rgba(57,255,20,0.4);
+    }
+    .cart-savings-line {
+      font-size: 0.75rem;
+      color: #39ff14aa;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+      text-align: right;
+    }
+    .btn-checkout {
+      display: block;
+      width: 100%;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      padding: 1rem;
+      background: var(--neon);
+      color: #040a04;
+      font-weight: 900;
+      border: none;
+      cursor: pointer;
+      clip-path: polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+      text-transform: uppercase;
+      transition: all 0.2s;
+      margin-bottom: 0.75rem;
+    }
+    .btn-checkout:hover { background: #7fff60; }
+    .btn-clear-cart {
+      display: block;
+      width: 100%;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      padding: 0.6rem;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+    .btn-clear-cart:hover { border-color: #ff4444; color: #ff4444; }
+
+    /* Nav Cart Badge */
+    .cart-btn {
+      position: relative;
+      background: transparent;
+      border: 1px solid var(--border-hot);
+      color: var(--neon);
+      font-family: 'Orbitron', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      padding: 0.4rem 1.1rem;
+      cursor: pointer;
+      clip-path: polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cart-btn:hover { background: rgba(57,255,20,0.08); }
+    .cart-count {
+      display: none;
+      background: var(--neon);
+      color: #040a04;
+      font-size: 0.6rem;
+      font-weight: 900;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .cart-count.has-items { display: flex; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--card);
+      border: 1px solid var(--neon);
+      color: var(--neon);
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      padding: 0.8rem 1.5rem;
+      clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+      z-index: 3000;
+      transition: transform 0.3s ease;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      background: rgba(4,10,4,0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--neon);
+      letter-spacing: 4px;
+      text-shadow: 0 0 12px var(--neon), 0 0 40px rgba(57,255,20,0.4);
+      text-decoration: none;
+    }
+    .logo span { color: var(--white); }
+    nav ul {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+      align-items: center;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-family: 'Orbitron', monospace;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--neon); }
+    .nav-cta {
+      background: var(--neon);
+      color: #040a04 !important;
+      padding: 0.4rem 1.2rem;
+      font-weight: 700;
+      clip-path: polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+    }
+    .nav-cta:hover { background: #5fff3a !important; color: #040a04 !important; }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(57,255,20,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      color: var(--neon);
+      border: 1px solid var(--border-hot);
+      padding: 0.35rem 1rem;
+      margin-bottom: 1.5rem;
+      clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+      background: rgba(57,255,20,0.06);
+      animation: pulse-border 2.5s infinite;
+    }
+    @keyframes pulse-border {
+      0%,100% { border-color: rgba(57,255,20,0.5); }
+      50% { border-color: rgba(57,255,20,1); }
+    }
+    .hero h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(2.8rem,7vw,6rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--white);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1rem;
+    }
+    .hero h1 .accent {
+      color: var(--neon);
+      text-shadow: 0 0 20px var(--neon), 0 0 60px rgba(57,255,20,0.5);
+    }
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+    }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      padding: 0.9rem 2.2rem;
+      background: var(--neon);
+      color: #040a04;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      clip-path: polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+      text-decoration: none;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: #7fff60; transform: translateY(-2px); }
+    .btn-ghost {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      padding: 0.9rem 2.2rem;
+      background: transparent;
+      color: var(--neon);
+      border: 1px solid var(--border-hot);
+      cursor: pointer;
+      clip-path: polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%);
+      text-decoration: none;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+    .btn-ghost:hover { background: rgba(57,255,20,0.08); transform: translateY(-2px); }
+
+    /* STATS */
+    .stats-bar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,17,10,0.85);
+    }
+    .stat-item { flex: 1; max-width: 240px; padding: 1.5rem 2rem; text-align: center; border-right: 1px solid var(--border); }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Orbitron', monospace;
+      font-size: 2rem; font-weight: 900;
+      color: var(--neon);
+      text-shadow: 0 0 10px rgba(57,255,20,0.4);
+      display: block;
+    }
+    .stat-label { font-size: 0.75rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+
+    /* SECTIONS */
+    section { position: relative; z-index: 1; padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .section-header { text-align: center; margin-bottom: 3.5rem; }
+    .section-tag { font-family: 'Orbitron', monospace; font-size: 0.65rem; letter-spacing: 4px; color: var(--neon); text-transform: uppercase; display: block; margin-bottom: 0.75rem; }
+    .section-title { font-family: 'Orbitron', monospace; font-size: clamp(1.6rem,3vw,2.5rem); font-weight: 700; color: var(--white); text-transform: uppercase; letter-spacing: 1px; }
+    .section-title .accent { color: var(--neon); }
+
+    /* BUNDLES */
+    .bundles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px,1fr)); gap: 1.5rem; }
+    .bundle-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+    .game-list { flex: 1; }
+    .bundle-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .bundle-card:hover { border-color: var(--border-hot); transform: translateY(-4px); }
+    .bundle-card:hover::before { opacity: 1; }
+    .bundle-card.featured { border-color: var(--neon); background: linear-gradient(160deg, #0d1f0d, #091409); }
+    .bundle-card.featured::before { opacity: 1; }
+    .featured-badge {
+      position: absolute;
+      top: 1rem; right: -2rem;
+      background: var(--neon);
+      color: #040a04;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.58rem; font-weight: 700;
+      letter-spacing: 2px;
+      padding: 0.3rem 2.5rem;
+      transform: rotate(45deg);
+    }
+    .bundle-platform { display: flex; gap: 0.5rem; padding: 1.25rem 1.5rem 0; flex-wrap: wrap; }
+    .platform-tag {
+      font-size: 0.65rem;
+      font-family: 'Orbitron', monospace;
+      letter-spacing: 2px;
+      padding: 0.25rem 0.7rem;
+      border: 1px solid;
+      text-transform: uppercase;
+    }
+    .tag-psn { color: #0070d1; border-color: rgba(0,112,209,0.4); background: rgba(0,112,209,0.07); }
+    .tag-steam { color: #c7d5e0; border-color: rgba(199,213,224,0.3); background: rgba(199,213,224,0.05); }
+    .tag-hot { color: #ff6b1a; border-color: rgba(255,107,26,0.4); background: rgba(255,107,26,0.07); animation: pulse-hot 2s infinite; }
+    @keyframes pulse-hot {
+      0%,100% { border-color: rgba(255,107,26,0.3); }
+      50% { border-color: rgba(255,107,26,0.8); }
+    }
+    .bundle-header { padding: 1rem 1.5rem 0.5rem; }
+    .bundle-name { font-family: 'Orbitron', monospace; font-size: 1.15rem; font-weight: 700; color: var(--white); letter-spacing: 1px; margin-bottom: 0.3rem; }
+    .bundle-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+    .game-list { padding: 1rem 1.5rem; list-style: none; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 0.75rem 0; }
+    .game-list li { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0; font-size: 0.9rem; color: #9fbf9f; border-bottom: 1px solid rgba(57,255,20,0.06); }
+    .game-list li:last-child { border-bottom: none; }
+    .game-icon { width: 6px; height: 6px; background: var(--neon); flex-shrink: 0; clip-path: polygon(50% 0%,100% 50%,50% 100%,0% 50%); }
+    .game-platform-dot { margin-left: auto; font-size: 0.65rem; font-family: 'Orbitron', monospace; letter-spacing: 1px; color: var(--muted); }
+    .bundle-footer { padding: 1rem 1.5rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+    .bundle-footer-price { display: flex; flex-direction: column; }
+    .bundle-price { font-family: 'Orbitron', monospace; font-size: 2rem; font-weight: 900; color: var(--neon); text-shadow: 0 0 12px rgba(57,255,20,0.4); }
+    .bundle-price .currency { font-size: 1rem; vertical-align: top; margin-top: 0.35rem; display: inline-block; }
+    .bundle-savings { font-size: 0.75rem; color: var(--muted); letter-spacing: 1px; text-decoration: line-through; margin-top: 0.15rem; }
+
+    .btn-add-cart {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      padding: 0.65rem 1.3rem;
+      background: var(--neon);
+      color: #040a04;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+      text-transform: uppercase;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-add-cart:hover { background: #7fff60; transform: translateY(-1px); }
+    .btn-add-cart.in-cart {
+      background: transparent;
+      color: var(--neon);
+      border: 1px solid var(--neon);
+    }
+    .btn-add-cart.in-cart:hover { background: rgba(57,255,20,0.1); }
+    .btn-add-cart-ghost {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 2px;
+      padding: 0.65rem 1.3rem;
+      background: transparent;
+      color: var(--neon);
+      font-weight: 700;
+      border: 1px solid var(--border-hot);
+      cursor: pointer;
+      clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+      text-transform: uppercase;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-add-cart-ghost:hover { background: rgba(57,255,20,0.08); transform: translateY(-1px); }
+    .btn-add-cart-ghost.in-cart {
+      background: rgba(57,255,20,0.08);
+      border-color: var(--neon);
+      color: var(--neon);
+    }
+
+    /* MANIFESTO */
+    .manifesto { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 5rem 2rem; }
+    .manifesto-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .manifesto-text h2 { font-family: 'Orbitron', monospace; font-size: clamp(1.5rem,2.5vw,2.2rem); font-weight: 700; color: var(--white); text-transform: uppercase; letter-spacing: 1px; line-height: 1.3; margin-bottom: 1.5rem; }
+    .manifesto-text h2 em { font-style: normal; color: var(--neon); text-shadow: 0 0 14px rgba(57,255,20,0.4); }
+    .manifesto-text p { color: var(--muted); font-size: 1rem; margin-bottom: 1rem; font-weight: 300; }
+    .pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .pillar { background: var(--card); border: 1px solid var(--border); padding: 1.25rem; position: relative; overflow: hidden; }
+    .pillar::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, var(--neon), transparent); }
+    .pillar-icon { font-size: 1.5rem; margin-bottom: 0.5rem; display: block; }
+    .pillar-title { font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 700; color: var(--neon); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.35rem; }
+    .pillar p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+    /* TICKER */
+    .ticker { background: var(--neon); overflow: hidden; white-space: nowrap; padding: 0.6rem 0; position: relative; z-index: 1; }
+    .ticker-track { display: inline-block; animation: ticker 28s linear infinite; }
+    .ticker-track span { font-family: 'Orbitron', monospace; font-size: 0.72rem; font-weight: 700; color: #040a04; letter-spacing: 3px; text-transform: uppercase; margin-right: 3rem; }
+    @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* FOOTER */
+    footer { position: relative; z-index: 1; background: var(--bg2); border-top: 1px solid var(--border); padding: 3rem 2rem; text-align: center; }
+    .footer-logo { font-family: 'Orbitron', monospace; font-size: 1.5rem; font-weight: 900; color: var(--neon); letter-spacing: 4px; text-shadow: 0 0 12px rgba(57,255,20,0.3); display: block; margin-bottom: 0.5rem; }
+    .footer-tagline { font-size: 0.8rem; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 1.5rem; }
+    .footer-links { display: flex; justify-content: center; gap: 2rem; list-style: none; margin-bottom: 2rem; }
+    .footer-links a { font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); text-decoration: none; font-family: 'Orbitron', monospace; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--neon); }
+    .footer-copy { font-size: 0.78rem; color: #3a5a3a; letter-spacing: 1px; }
+
+    /* COLLAPSIBLE GAME LIST */
+    .game-list.collapsible { display: none; }
+    .game-list.collapsible.open { display: block; }
+    .game-list-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1.5rem;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.2s;
+      margin: 0.5rem 0;
+    }
+    .game-list-toggle:hover { background: rgba(57,255,20,0.05); }
+    .game-list-toggle-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--neon);
+      text-transform: uppercase;
+    }
+    .game-count-badge {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 1px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.6rem;
+      clip-path: polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%);
+    }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .animate { animation: fadeUp 0.7s ease forwards; }
+    .delay-1 { animation-delay: 0.15s; opacity: 0; }
+    .delay-2 { animation-delay: 0.3s; opacity: 0; }
+    .delay-3 { animation-delay: 0.45s; opacity: 0; }
+
+    @media (max-width: 768px) {
+      nav ul { display: none; }
+      .manifesto-inner { grid-template-columns: 1fr; gap: 2rem; }
+      .pillars { grid-template-columns: 1fr; }
+      .stats-bar { flex-wrap: wrap; }
+      .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .cart-drawer { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Shopping Cart">
+  <div class="cart-head">
+    <span class="cart-title">◈ Your Arsenal</span>
+    <button class="cart-close" onclick="closeCart()" aria-label="Close cart">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody">
+    <div class="cart-empty" id="cartEmpty">
+      <span class="cart-empty-icon">🎮</span>
+      <p>Your arsenal is empty.<br>Add a bundle to begin.</p>
+    </div>
+    <div id="cartItems"></div>
+  </div>
+  <div class="cart-foot" id="cartFoot" style="display:none">
+    <div class="cart-subtotal">
+      <span class="cart-subtotal-label">Total</span>
+      <span class="cart-subtotal-val" id="cartTotal">₹0</span>
+    </div>
+    <div class="cart-savings-line" id="cartSavings"></div>
+    <button class="btn-checkout" onclick="checkout()">⚡ Checkout</button>
+    <button class="btn-clear-cart" onclick="clearCart()">Clear Cart</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<nav>
+  <a href="#" class="logo">MV<span>IDIA</span></a>
+  <ul>
+    <li><a href="#bundles">Bundles</a></li>
+    <li><a href="#manifesto">Mission</a></li>
+    <li>
+      <button class="cart-btn" onclick="openCart()" aria-label="Open cart">
+        🛒 Cart
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </li>
+    <li><a href="#bundles" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <div class="hero-glow"></div>
+  <div>
+    <div class="hero-badge animate">◈ Curated Game Bundles ◈</div>
+    <h1 class="animate delay-1">Play More.<br><span class="accent">Grow</span> Further.</h1>
+    <p class="animate delay-2">Elite game bundles built for players who treat gaming as a lifestyle. PSN exclusives, Steam hot picks — handpicked for performance, depth, and mastery.</p>
+    <div class="hero-actions animate delay-3">
+      <a href="#bundles" class="btn-primary">Browse Bundles</a>
+      <a href="#manifesto" class="btn-ghost">Our Mission</a>
+    </div>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat-item"><span class="stat-num">30K+</span><span class="stat-label">Players Activated</span></div>
+  <div class="stat-item"><span class="stat-num">60+</span><span class="stat-label">Curated Titles</span></div>
+  <div class="stat-item"><span class="stat-num">6</span><span class="stat-label">Bundle Tiers</span></div>
+  <div class="stat-item"><span class="stat-num">90%</span><span class="stat-label">Total Savings</span></div>
+</div>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>◈ PSN Exclusives</span><span>◈ Steam Hot Picks</span><span>◈ Level Up Your Library</span><span>◈ Growth Through Gaming</span><span>◈ Master Every Genre</span><span>◈ Unlock Your Potential</span>
+    <span>◈ PSN Exclusives</span><span>◈ Steam Hot Picks</span><span>◈ Level Up Your Library</span><span>◈ Growth Through Gaming</span><span>◈ Master Every Genre</span><span>◈ Unlock Your Potential</span>
+  </div>
+</div>
+
+<section id="bundles">
+  <div class="section-header">
+    <span class="section-tag">◈ Select Your Tier</span>
+    <h2 class="section-title">Choose Your <span class="accent">Bundle</span></h2>
+  </div>
+  <div class="bundles-grid">
+
+    <div class="bundle-card">
+      <div class="bundle-platform">
+        <span class="platform-tag tag-psn">PSN</span>
+        <span class="platform-tag tag-steam">Steam</span>
+      </div>
+      <div class="bundle-header">
+        <div class="bundle-name">SPAWN PACK</div>
+        <div class="bundle-desc">Your cross-platform foundation. PSN exclusives meet Steam fan-favourites — built to level you up from day one.</div>
+      </div>
+      <ul class="game-list">
+        <li><span class="game-icon"></span>God of War (2018)<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>Spider-Man Remastered<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>The Last of Us Remastered<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>GTA 5 Legacy<span class="game-platform-dot">Steam</span></li>
+        <li><span class="game-icon"></span>Forza Horizon 4<span class="game-platform-dot">Steam</span></li>
+        <li><span class="game-icon"></span>WWE 2K26<span class="game-platform-dot">Steam</span></li>
+      </ul>
+      <div class="bundle-footer">
+        <div class="bundle-footer-price">
+          <div class="bundle-price"><span class="currency">₹</span>499</div>
+          <div class="bundle-savings">₹1,799 value</div>
+        </div>
+        <button class="btn-add-cart-ghost" id="btn-spawn" onclick="toggleCart('spawn','SPAWN PACK',499,1799)">
+          <span id="btn-spawn-label">+ Add to Cart</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="bundle-card featured">
+      <div class="featured-badge">BEST VALUE</div>
+      <div class="bundle-platform">
+        <span class="platform-tag tag-psn">PSN</span>
+        <span class="platform-tag tag-steam">Steam</span>
+        <span class="platform-tag tag-hot">🔥 HOT</span>
+      </div>
+      <div class="bundle-header">
+        <div class="bundle-name">APEX ARSENAL</div>
+        <div class="bundle-desc">Dominant mid-tier bundle. Strategy, exploration, and story-driven mastery for the serious player.</div>
+      </div>
+      <ul class="game-list">
+        <li><span class="game-icon"></span>God of War: Ragnarök<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>Ghost of Tsushima<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>The Last of Us Part I<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>Spider-Man: Miles Morales<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>Assassin's Creed: Black Flag<span class="game-platform-dot">Steam</span></li>
+        <li><span class="game-icon"></span>GTA 5 Legacy<span class="game-platform-dot">Steam</span></li>
+        <li><span class="game-icon"></span>Forza Horizon 5<span class="game-platform-dot">Steam</span></li>
+        <li><span class="game-icon"></span>Tekken 8<span class="game-platform-dot">Steam</span></li>
+        <li><span class="game-icon"></span>Mortal Kombat 11<span class="game-platform-dot">Steam</span></li>
+        <li><span class="game-icon"></span>WWE 2K26<span class="game-platform-dot">Steam</span></li>
+      </ul>
+      <div class="bundle-footer">
+        <div class="bundle-footer-price">
+          <div class="bundle-price"><span class="currency">₹</span>799</div>
+          <div class="bundle-savings">₹3,499 value</div>
+        </div>
+        <button class="btn-add-cart" id="btn-apex" onclick="toggleCart('apex','APEX ARSENAL',799,3499)">
+          <span id="btn-apex-label">+ Add to Cart</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="bundle-card">
+      <div class="bundle-platform">
+        <span class="platform-tag tag-psn">PSN</span>
+        <span class="platform-tag tag-steam">Steam</span>
+        <span class="platform-tag tag-hot">🔥 ELITE</span>
+      </div>
+      <div class="bundle-header">
+        <div class="bundle-name">LEGEND VAULT</div>
+        <div class="bundle-desc">The complete arsenal. Every genre, every skill — built for players who refuse limits.</div>
+      </div>
+      <ul class="game-list">
+        <li><span class="game-icon"></span>God of War: Ragnarök<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>Ghost of Tsushima<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>The Last of Us Part I<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>The Last of Us Part II Remastered<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>Spider-Man Remastered<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>Spider-Man 2<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>Spider-Man: Miles Morales<span class="game-platform-dot">PSN</span></li>
+        <li><span class="game-icon"></span>Forza Horizon 4<span class="game-platform-dot">Steam</span></li>
+        <li><span class="game-icon"></span>Forza Horizon 5<span class="game-platform-dot">Steam</span></li>
+        <li><span class="game-icon"></span>Tekken 8<span class="game-platform-dot">Steam</span></li>
+        <li><span class="game-icon"></span>Mortal Kombat 11<span class="game-platform-dot">Steam</span></li>
+        <li><span class="game-icon"></span>WWE 2K26<span class="game-platform-dot">Steam</span></li>
+      </ul>
+      <div class="bundle-footer">
+        <div class="bundle-footer-price">
+          <div class="bundle-price"><span class="currency">₹</span>999</div>
+          <div class="bundle-savings">₹5,999 value</div>
+        </div>
+        <button class="btn-add-cart-ghost" id="btn-legend" onclick="toggleCart('legend','LEGEND VAULT',999,5999)">
+          <span id="btn-legend-label">+ Add to Cart</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="text-align:center; margin-top:2.5rem;">
+    <button class="btn-ghost" id="viewMoreBtn" onclick="toggleMoreBundles()" style="display:inline-flex;align-items:center;gap:0.65rem;font-size:0.72rem;padding:0.8rem 2.2rem;">
+      <span id="viewMoreLabel">◈ View More Bundles</span>
+      <span id="viewMoreArrow" style="font-size:0.85rem;transition:transform 0.35s;display:inline-block;">▼</span>
+    </button>
+  </div>
+
+  <div id="moreBundles" style="max-height:0;overflow:hidden;transition:max-height 0.55s cubic-bezier(0.4,0,0.2,1);">
+    <div style="padding-top:2.5rem;">
+      <div class="section-header" style="margin-bottom:2rem;">
+        <span class="section-tag">◈ Premium Tiers</span>
+        <h2 class="section-title">More <span class="accent">Bundles</span></h2>
+      </div>
+      <div class="bundles-grid">
+
+        <div class="bundle-card">
+          <div class="bundle-platform">
+            <span class="platform-tag tag-psn">PSN</span>
+            <span class="platform-tag tag-steam">Steam</span>
+            <span class="platform-tag" style="color:#f9c74f;border-color:rgba(249,199,79,0.45);background:rgba(249,199,79,0.07);font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:2px;padding:0.25rem 0.7rem;border:1px solid;text-transform:uppercase;">⭐ KIDS</span>
+          </div>
+          <div class="bundle-header">
+            <div class="bundle-name">KIDS BUNDLE</div>
+            <div class="bundle-desc">Safe, vibrant, and imaginative — handpicked titles for young players building their first legendary memories.</div>
+          </div>
+          <div class="game-list-toggle" onclick="toggleGameList('kids-list', 'kids-lbl')">
+            <span class="game-list-toggle-label">
+              <span id="kids-lbl">▶ View Game List</span>
+              <span class="game-count-badge">15 Games</span>
+            </span>
+          </div>
+          <ul class="game-list collapsible" id="kids-list">
+            <li><span class="game-icon"></span>Ratchet & Clank: Rift Apart<span class="game-platform-dot">PSN</span></li>
+            <li><span class="game-icon"></span>Disney Dreamlight Valley<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Disney Epic Mickey<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Disney Pixar Cars<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Disney Matter National Championship<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Grounded 1 & 2<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Toy Story 3<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Hollow Knight: Silksong<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>LEGO: Indiana Jones Original Adventures<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Prince of Persia: The Lost Crown<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Tekken 8<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Mortal Kombat 1<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>LEGO Batman: Legacy of the Dark Knight<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>LEGO Horizon Adventures<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>It Takes Two<span class="game-platform-dot">Steam</span></li>
+          </ul>
+          <div class="bundle-footer">
+            <div class="bundle-footer-price">
+              <div class="bundle-price"><span class="currency">₹</span>1,999</div>
+              <div class="bundle-savings">₹19,999 value</div>
+            </div>
+            <button class="btn-add-cart-ghost" id="btn-kids" onclick="toggleCart('kids','KIDS BUNDLE',1999,19999)">
+              <span id="btn-kids-label">+ Add to Cart</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bundle-card featured">
+          <div class="featured-badge">KIDS+</div>
+          <div class="bundle-platform">
+            <span class="platform-tag tag-psn">PSN</span>
+            <span class="platform-tag tag-steam">Steam</span>
+            <span class="platform-tag" style="color:#f9c74f;border-color:rgba(249,199,79,0.5);background:rgba(249,199,79,0.08);font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:2px;padding:0.25rem 0.7rem;border:1px solid;text-transform:uppercase;animation:pulse-hot 2s infinite;">⭐ 16+</span>
+          </div>
+          <div class="bundle-header">
+            <div class="bundle-name">KIDS BUNDLE+</div>
+            <div class="bundle-desc">Curated for kids — proven by child development research to sharpen analytical thinking, spatial reasoning, and creative problem-solving.<br><strong style="color:var(--neon);">Recommended for Kids 16+.</strong></div>
+          </div>
+          <div class="game-list-toggle" onclick="toggleGameList('kvp-list', 'kvp-lbl')">
+            <span class="game-list-toggle-label">
+              <span id="kvp-lbl">▶ View Game List</span>
+              <span class="game-count-badge">32 Games</span>
+            </span>
+          </div>
+          <ul class="game-list collapsible" id="kvp-list">
+            <li><span class="game-icon"></span>Ratchet & Clank: Rift Apart<span class="game-platform-dot">PSN</span></li>
+            <li><span class="game-icon"></span>Disney Dreamlight Valley<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Disney Epic Mickey<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Disney Pixar Cars<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Disney Matter National Championship<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Grounded 1 & 2<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Toy Story 3<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Hollow Knight: Silksong<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>LEGO: Indiana Jones Original Adventures<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Prince of Persia: The Lost Crown<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Tekken 8<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Mortal Kombat 1<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>LEGO Batman: Legacy of the Dark Knight<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>LEGO Horizon Adventures<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>It Takes Two<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Bendy and the Ink Machine<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Castle of Illusion<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Crash Bandicoot N. Sane Trilogy<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Disney Illusion Island<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Double Dragon Neon<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Five Nights at Freddy's<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Hello Neighbor<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Hello Neighbor 2<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Hogwarts Legacy<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>LEGO Star Wars: The Complete Saga<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Little Nightmares II<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Monkey Island 2: Special Edition<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>RoboCop: Rogue City<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Rush: A Disney Pixar Adventure<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Spyro Reignited Trilogy<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Stray<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>TMNT: Splintered Fate<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon"></span>Tomb Raider I, II, III Remastered<span class="game-platform-dot">Steam</span></li>
+          </ul>
+          <div class="bundle-footer">
+            <div class="bundle-footer-price">
+              <div class="bundle-price"><span class="currency">₹</span>2,999</div>
+              <div class="bundle-savings">₹29,999 value</div>
+            </div>
+            <button class="btn-add-cart" id="btn-mega" onclick="toggleCart('mega','KIDS BUNDLE+',2999,29999)">
+              <span id="btn-mega-label">+ Add to Cart</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bundle-card" style="border-color:rgba(255,210,0,0.38);background:linear-gradient(160deg,#150e00,#0e0b00);">
+          <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#ffd700,transparent);"></div>
+          <div class="bundle-platform">
+            <span class="platform-tag tag-psn">PSN</span>
+            <span class="platform-tag tag-steam">Steam</span>
+            <span class="platform-tag" style="color:#ffd700;border-color:rgba(255,215,0,0.5);background:rgba(255,215,0,0.08);font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:2px;padding:0.25rem 0.7rem;border:1px solid;text-transform:uppercase;animation:pulse-border 2.5s infinite;">👑 DIVINE</span>
+          </div>
+          <div class="bundle-header">
+            <div class="bundle-name" style="color:#ffd700;text-shadow:0 0 14px rgba(255,215,0,0.45);">GOD PACK</div>
+            <div class="bundle-desc">32 legendary titles. Every genre, every era — the absolute pinnacle collection for those who accept nothing less.</div>
+          </div>
+          <div class="game-list-toggle" style="border-color:rgba(255,215,0,0.2);" onclick="toggleGameList('god-list', 'god-lbl')">
+            <span class="game-list-toggle-label">
+              <span id="god-lbl" style="color:#ffd700;">▶ View Game List</span>
+              <span class="game-count-badge" style="border-color:rgba(255,215,0,0.4);color:#ffd700;">32 Games</span>
+            </span>
+          </div>
+          <ul class="game-list collapsible" id="god-list">
+            <li><span class="game-icon" style="background:#ffd700;"></span>Assassin's Creed Black Flag<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Assassin's Creed Unity<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Assassin's Creed Shadows<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Batman Arkham Asylum<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Batman Arkham City GOTY<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Batman Arkham Knight<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Battlefield 6<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Borderlands 4<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Cyberpunk 2077<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Dead Island Riptide Definitive Edition<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Dead Island 2<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Delta Force<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Far Cry 5<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Far Cry 6<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Forza Horizon 4<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Forza Horizon 5<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Ghost of Tsushima<span class="game-platform-dot">PSN</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>God of War: Ragnarök<span class="game-platform-dot">PSN</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>GTA 5<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Hitman: World of Assassination<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Horizon Forbidden West<span class="game-platform-dot">PSN</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Horizon Zero Dawn<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>The Last of Us Part I<span class="game-platform-dot">PSN</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>The Last of Us Part II Remastered<span class="game-platform-dot">PSN</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Spider-Man: Miles Morales<span class="game-platform-dot">PSN</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Marvel's Spider-Man 2<span class="game-platform-dot">PSN</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Spider-Man Remastered<span class="game-platform-dot">PSN</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Tekken 8<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Mortal Kombat 11<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Tomb Raider<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>Microsoft Flight Simulator 2024<span class="game-platform-dot">Steam</span></li>
+            <li><span class="game-icon" style="background:#ffd700;"></span>WWE 2K26<span class="game-platform-dot">Steam</span></li>
+          </ul>
+          <div class="bundle-footer">
+            <div class="bundle-footer-price">
+              <div class="bundle-price" style="color:#ffd700;text-shadow:0 0 16px rgba(255,215,0,0.5);"><span class="currency">₹</span>2,999</div>
+              <div class="bundle-savings">₹29,999 value</div>
+            </div>
+            <button class="btn-add-cart-ghost" id="btn-god" onclick="toggleCart('god','GOD PACK',2999,29999)" style="border-color:rgba(255,215,0,0.5);color:#ffd700;">
+              <span id="btn-god-label">+ Add to Cart</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<div class="manifesto" id="manifesto">
+  <div class="manifesto-inner">
+    <div class="manifesto-text">
+      <h2>Gaming Is a<br><em>Growth System</em></h2>
+      <p>At MVIDIA, we believe every game you play shapes who you become. Reflexes, patience, strategy, creativity — the best titles don't just entertain. They train you.</p>
+      <p>Our bundles are hand-selected to span genres, challenge comfort zones, and stack skills. From punishing souls-likes that build resilience to narrative RPGs that sharpen empathy — we build libraries with purpose.</p>
+      <a href="#bundles" class="btn-primary" style="font-size:0.72rem;padding:0.8rem 1.8rem;">Start Building</a>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><span class="pillar-icon">⚡</span><div class="pillar-title">Reflexes</div><p>Action titles that sharpen split-second decision making.</p></div>
+      <div class="pillar"><span class="pillar-icon">🧠</span><div class="pillar-title">Strategy</div><p>Deep RPGs and tactics games that rewire how you think.</p></div>
+      <div class="pillar"><span class="pillar-icon">🔥</span><div class="pillar-title">Resilience</div><p>Souls-likes and roguelikes that forge patience and grit.</p></div>
+      <div class="pillar"><span class="pillar-icon">🌐</span><div class="pillar-title">Community</div><p>Multiplayer and co-op titles that build real connections.</p></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span class="footer-logo">MVIDIA</span>
+  <p class="footer-tagline">Level Up Your Life</p>
+  <ul class="footer-links">
+    <li><a href="#bundles">Bundles</a></li>
+    <li><a href="#manifesto">FAQ</a></li>
+    <li><a href="#manifesto">Support</a></li>
+    <li><a href="#manifesto">Discord</a></li>
+  </ul>
+  <p class="footer-copy">© 2026 MVIDIA. All rights reserved. Game titles are property of their respective owners.</p>
+</footer>
+
+<script>
+  const cart = {};
+
+  function openCart() {
+    document.getElementById('cartOverlay').classList.add('open');
+    document.getElementById('cartDrawer').classList.add('open');
+  }
+
+  function closeCart() {
+    document.getElementById('cartOverlay').classList.remove('open');
+    document.getElementById('cartDrawer').classList.remove('open');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function toggleCart(id, name, price, value) {
+    if (cart[id]) {
+      delete cart[id];
+      showToast('◈ Removed: ' + name);
+    } else {
+      cart[id] = { name, price, value };
+      showToast('✓ Added: ' + name);
+      openCart();
+    }
+    renderCart();
+    updateButtons();
+  }
+
+  let moreBundlesOpen = false;
+  function toggleMoreBundles() {
+    moreBundlesOpen = !moreBundlesOpen;
+    const el = document.getElementById('moreBundles');
+    const arrow = document.getElementById('viewMoreArrow');
+    const label = document.getElementById('viewMoreLabel');
+    if (moreBundlesOpen) {
+      el.style.maxHeight = el.scrollHeight + 2000 + 'px';
+      arrow.style.transform = 'rotate(180deg)';
+      label.textContent = '◈ Show Less';
+    } else {
+      el.style.maxHeight = '0';
+      arrow.style.transform = 'rotate(0deg)';
+      label.textContent = '◈ View More Bundles';
+    }
+  }
+
+  function updateButtons() {
+    const ids = ['spawn','apex','legend','kids','mega','god'];
+    ids.forEach(id => {
+      const btn = document.getElementById('btn-' + id);
+      const lbl = document.getElementById('btn-' + id + '-label');
+      if (!btn) return;
+      if (cart[id]) {
+        btn.classList.add('in-cart');
+        lbl.textContent = '✓ In Cart';
+      } else {
+        btn.classList.remove('in-cart');
+        lbl.textContent = '+ Add to Cart';
+      }
+    });
+  }
+
+  function renderCart() {
+    const keys = Object.keys(cart);
+    const empty = document.getElementById('cartEmpty');
+    const itemsEl = document.getElementById('cartItems');
+    const foot = document.getElementById('cartFoot');
+    const countEl = document.getElementById('cartCount');
+
+    countEl.textContent = keys.length;
+    if (keys.length > 0) {
+      countEl.classList.add('has-items');
+    } else {
+      countEl.classList.remove('has-items');
+    }
+
+    if (keys.length === 0) {
+      empty.style.display = '';
+      itemsEl.innerHTML = '';
+      foot.style.display = 'none';
+      return;
+    }
+
+    empty.style.display = 'none';
+    foot.style.display = '';
+
+    let total = 0, savedTotal = 0;
+    let html = '';
+    keys.forEach(id => {
+      const item = cart[id];
+      total += item.price;
+      savedTotal += (item.value - item.price);
+      html += `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-sub">Save ₹${(item.value - item.price).toLocaleString('en-IN')} vs retail</div>
+          </div>
+          <div class="cart-item-price">₹${item.price}</div>
+          <button class="cart-item-remove" aria-label="Remove item" onclick="toggleCart('${id}','${item.name}',${item.price},${item.value})">✕</button>
+        </div>`;
+    });
+    itemsEl.innerHTML = html;
+    document.getElementById('cartTotal').textContent = '₹' + total.toLocaleString('en-IN');
+    document.getElementById('cartSavings').textContent = 'You save ₹' + savedTotal.toLocaleString('en-IN') + ' vs retail prices';
+  }
+
+  function clearCart() {
+    Object.keys(cart).forEach(k => delete cart[k]);
+    renderCart();
+    updateButtons();
+    showToast('◈ Cart cleared');
+  }
+
+  function checkout() {
+    const keys = Object.keys(cart);
+    if (keys.length === 0) return;
+    showToast('⚡ Processing your order...');
+    setTimeout(() => {
+      clearCart();
+      closeCart();
+      showToast('✓ Order placed! Welcome to MVIDIA.');
+    }, 1800);
+  }
+
+  function toggleGameList(listId, lblId) {
+    const list = document.getElementById(listId);
+    const lbl = document.getElementById(lblId);
+    const isOpen = list.classList.contains('open');
+    if (isOpen) {
+      list.classList.remove('open');
+      lbl.textContent = '▶ View Game List';
+    } else {
+      list.classList.add('open');
+      lbl.textContent = '▼ Hide Game List';
+    }
+  }
+
+  renderCart();
+</script>
+</body>
+</html>
